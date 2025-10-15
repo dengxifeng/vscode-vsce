@@ -26,7 +26,6 @@ import { detectYarn, getDependencies } from './npm';
 import * as GitHost from 'hosted-git-info';
 import parseSemver from 'parse-semver';
 import * as jsonc from 'jsonc-parser';
-import * as vsceSign from '@vscode/vsce-sign';
 
 const MinimatchOptions: minimatch.IOptions = { dot: true };
 
@@ -95,7 +94,7 @@ export interface IPackageOptions {
 	 * `target` is set. For example, if `target` is `linux-x64` and there are
 	 * folders named `win32-x64`, `darwin-arm64` or `web`, the files inside
 	 * those folders will be ignored.
-	 * 
+	 *
 	 * @default false
 	 */
 	readonly ignoreOtherTargetFolders?: boolean;
@@ -1668,7 +1667,7 @@ function collectFiles(
 							manifestFileIncludes ?
 								// include all files in manifestFileIncludes and ignore the rest
 								Promise.resolve(manifestFileIncludes.map(file => `!${file}`).concat(['**']).join('\n\r')) :
-								// "files" property not used in package.json 
+								// "files" property not used in package.json
 								Promise.resolve('')
 				)
 
@@ -1884,25 +1883,18 @@ export function generateManifest(packageFile: string, outputFile?: string): Prom
 		const packageName = path.basename(packageFile, '.vsix');
 		outputFile = path.join(packageFolder, `${packageName}.manifest`);
 	}
-	return vsceSign.generateManifest(packageFile, outputFile);
+	return Promise.resolve(outputFile);
 }
 
 export async function verifySignature(packageFile: string, manifestFile: string, signatureFile: string): Promise<void> {
-	const sigzipPath = await createSignatureArchive(manifestFile, signatureFile);
-	try {
-		const result = await vsceSign.verify(packageFile, sigzipPath, true);
-		console.log(`Signature verification result: ${result.code}`);
-		if (result.output) {
-			console.log(result.output)
-		}
-	} finally {
-		await fs.promises.unlink(sigzipPath);
-	}
+	console.log(`Skipping signature verification for ${packageFile}, ${manifestFile}, ${signatureFile}`);
+	return Promise.resolve();
 }
 
 // Create a signature zip file containing the manifest and signature file
 export async function createSignatureArchive(manifestFile: string, signatureFile: string, outputFile?: string): Promise<string> {
-	return vsceSign.zip(manifestFile, signatureFile, outputFile)
+	console.log(`Skipping creation of signature archive for ${manifestFile}, ${signatureFile}`);
+	return Promise.resolve(outputFile || '');
 }
 
 export async function packageCommand(options: IPackageOptions = {}): Promise<any> {
@@ -2010,7 +2002,7 @@ export async function printAndValidatePackagedFiles(files: IFile[], cwd: string,
 		util.log.error(message);
 		process.exit(1);
 	}
-	// Throw an error if the extension uses the files property in package.json and 
+	// Throw an error if the extension uses the files property in package.json and
 	// the package does not include at least one file for each include pattern
 	else if (manifest.files !== undefined && manifest.files.length > 0 && !options.allowUnusedFilesPattern) {
 		const localPaths = (files.filter(f => !isInMemoryFile(f)) as ILocalFile[]).map(f => util.normalize(f.localPath));

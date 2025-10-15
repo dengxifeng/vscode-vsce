@@ -1,6 +1,6 @@
 {
 	"name": "@vscode/vsce",
-	"version": "0.0.0",
+	"version": "3.1.1",
 	"description": "VS Code Extensions Manager",
 	"repository": {
 		"type": "git",
@@ -39,7 +39,6 @@
 	},
 	"dependencies": {
 		"@azure/identity": "^4.1.0",
-		"@vscode/vsce-sign": "^2.0.0",
 		"azure-devops-node-api": "^12.5.0",
 		"chalk": "^2.4.2",
 		"cheerio": "^1.0.0-rc.9",
